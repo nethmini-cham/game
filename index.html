@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Small Game for You 💛</title>
+<style>
+  body { 
+    font-family: sans-serif; 
+    text-align: center; 
+    background: linear-gradient(to bottom, #87ceeb, #f0f8ff); /* sky blue gradient */
+  }
+  h1 { color: #ff69b4; }
+  .grid { 
+    display: grid; 
+    grid-template-columns: repeat(4, 80px); 
+    gap: 10px; 
+    justify-content: center; 
+    margin-top: 20px; 
+  }
+  .card { 
+    width: 80px; 
+    height: 80px; 
+    background: #ffb6c1; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    font-size: 2rem; 
+    cursor: pointer; 
+    border-radius: 10px; 
+    transition: transform 0.3s;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+  }
+  .card.matched { 
+    background: #90ee90; 
+    pointer-events: none; 
+    transform: scale(1.1);
+  }
+  #message { 
+    margin-top: 20px; 
+    font-size: 1.2rem; 
+    font-weight: bold; 
+    color: #ff4500;
+  }
+</style>
+</head>
+<body>
+
+<h1>Memory Game 💛</h1>
+<p>Find all the matching emojis!</p>
+<div class="grid" id="grid"></div>
+<p id="message"></p>
+
+<script>
+const emojis = ['🥰','🌟','☕','🎵','💌','🐱','🌈','🍫'];
+let cards = [...emojis, ...emojis];
+cards.sort(() => 0.5 - Math.random());
+
+const grid = document.getElementById('grid');
+let firstCard = null;
+let secondCard = null;
+let matchedPairs = 0;
+
+cards.forEach((emoji, index) => {
+  const card = document.createElement('div');
+  card.classList.add('card');
+  card.dataset.emoji = emoji;
+  card.addEventListener('click', () => flipCard(card));
+  grid.appendChild(card);
+});
+
+function flipCard(card) {
+  if(card === firstCard || card.classList.contains('matched')) return;
+  card.textContent = card.dataset.emoji;
+
+  if(!firstCard) {
+    firstCard = card;
+  } else {
+    secondCard = card;
+    checkMatch();
+  }
+}
+
+function checkMatch() {
+  if(firstCard.dataset.emoji === secondCard.dataset.emoji) {
+    firstCard.classList.add('matched');
+    secondCard.classList.add('matched');
+    document.getElementById('message').textContent = `💛 You found a pair! ${firstCard.dataset.emoji}`;
+    matchedPairs++;
+    resetCards();
+    if(matchedPairs === emojis.length) {
+      setTimeout(() => {
+        document.getElementById('message').textContent = "🏎️💛 YOU WON! All emojis matched!";
+        alert("YOU WON! 🏎️💛 Time to celebrate with a ride! 😎");
+      }, 300);
+    }
+  } else {
+    setTimeout(() => {
+      firstCard.textContent = '';
+      secondCard.textContent = '';
+      resetCards();
+    }, 800);
+  }
+}
+
+function resetCards() {
+  firstCard = null;
+  secondCard = null;
+}
+</script>
+
+</body>
+</html>
